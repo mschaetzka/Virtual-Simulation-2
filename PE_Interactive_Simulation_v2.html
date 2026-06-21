@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>When Every Breath Counts — PE Interactive Simulation</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#fff;--bg2:#f6f6f6;--bg3:#ebebeb;
+  --text:#1a1a1a;--text2:#555;--text3:#888;
+  --border:#e0e0e0;--border2:#ccc;
+  --navy:#1F497D;--navy-lt:#E6F1FB;--navy-txt:#0C447C;
+  --blue:#378ADD;--blue-lt:#D0E8FA;
+  --green:#639922;--green-lt:#EAF3DE;--green-dk:#27500A;
+  --amber:#BA7517;--amber-lt:#FAEEDA;--amber-dk:#633806;
+  --red:#A32D2D;--red-lt:#FCEBEB;--red-dk:#6B1A1A;
+  --purple:#6B54CC;--purple-lt:#EEEDFE;--purple-dk:#3C3489;
+  --teal:#1D9E75;--teal-lt:#E1F5EE;--teal-dk:#085041;
+  --coral:#D85A30;--coral-lt:#FAECE7;--coral-dk:#712B13;
+  --r:8px;--rlg:12px;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#181818;--bg2:#222;--bg3:#2c2c2c;
+    --text:#e5e5e5;--text2:#aaa;--text3:#777;
+    --border:#333;--border2:#444;
+    --navy-lt:#042C53;--navy-txt:#85B7EB;
+    --blue-lt:#0A2E4A;--green-lt:#173404;--green-dk:#C0DD97;
+    --amber-lt:#3A1E02;--amber-dk:#FAC775;
+    --red-lt:#3B0F0F;--red-dk:#F7C1C1;
+    --purple-lt:#1E1850;--purple-dk:#AFA9EC;
+    --teal-lt:#04332A;--teal-dk:#5DCAA5;
+    --coral-lt:#4A1B0C;--coral-dk:#F0997B;
+  }
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;min-height:100vh}
+.wrap{max-width:800px;margin:0 auto;padding:1.25rem 1rem 5rem}
+
+/* ── HEADER ── */
+.hdr{background:var(--navy);border-radius:var(--rlg);padding:1rem 1.25rem;margin-bottom:.85rem}
+.hdr-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.hdr h1{font-size:15px;font-weight:500;color:#E6F1FB;line-height:1.3}
+.hdr p{font-size:11px;color:#85B7EB;margin-top:2px}
+.badge{font-size:11px;font-weight:500;padding:3px 10px;border-radius:20px;white-space:nowrap;flex-shrink:0}
+.bwarn{background:#412402;color:#FAC775}.bok{background:#173404;color:#C0DD97}
+.bcrit{background:#500;color:#F7C1C1}.binfo{background:#042C53;color:#85B7EB}
+.bpurp{background:var(--purple-lt);color:var(--purple-dk)}
+
+/* ── PROGRESS ── */
+.prog-bar{height:4px;background:var(--border);border-radius:2px;margin-bottom:.75rem;overflow:hidden}
+.prog-fill{height:100%;background:var(--blue);transition:width .4s}
+.pills{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:.75rem}
+.pill{font-size:10px;padding:3px 9px;border-radius:20px;background:var(--bg2);border:.5px solid var(--border);color:var(--text3)}
+.pill.active{background:var(--navy);color:#E6F1FB;border-color:var(--navy)}
+.pill.done{background:var(--green-lt);color:var(--green-dk);border-color:var(--green)}
+.score-row{font-size:11px;color:var(--text3);text-align:right;margin-bottom:.5rem}
+
+/* ── VITALS ── */
+.vitals{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:.75rem}
+.vit{background:var(--bg2);border:.5px solid var(--border);border-radius:var(--r);padding:7px 9px}
+.vit-lbl{font-size:10px;color:var(--text3);margin-bottom:2px}
+.vit-val{font-size:17px;font-weight:500}
+.vwarn{color:var(--amber)}.vcrit{color:var(--red)}.vok{color:var(--green)}
+
+/* ── SLIDE / SCENE ── */
+.card{background:var(--bg);border:.5px solid var(--border);border-radius:var(--rlg);padding:1.1rem 1.25rem;margin-bottom:.75rem}
+.slide-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem}
+.slide-nav span{font-size:12px;color:var(--text3)}
+.slide-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:.75rem}
+.stab{font-size:11px;padding:4px 10px;border-radius:20px;border:.5px solid var(--border2);background:var(--bg2);cursor:pointer;color:var(--text2)}
+.stab.active{background:var(--navy);color:#E6F1FB;border-color:var(--navy)}
+.slide-content{display:none}.slide-content.show{display:block}
+.s-title{font-size:13px;font-weight:500;color:var(--text2);text-transform:uppercase;letter-spacing:.04em;margin-bottom:.6rem}
+.narrative{font-size:13px;line-height:1.75;color:var(--text);margin-bottom:.6rem}
+.quote{font-size:13px;line-height:1.75;color:var(--navy-txt);border-left:3px solid var(--blue);padding:2px 0 2px 12px;margin:.6rem 0;font-style:italic}
+.cjmm-tag{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:500;padding:3px 10px;border-radius:20px;background:var(--purple-lt);color:var(--purple-dk);border:.5px solid var(--purple-dk);margin-bottom:.6rem}
+.cjmm-explainer{font-size:12px;line-height:1.6;background:var(--purple-lt);border-left:3px solid var(--purple);padding:8px 12px;border-radius:0 var(--r) var(--r) 0;color:var(--purple-dk);margin-bottom:.75rem}
+
+/* ── DATA TABLES ── */
+.dtbl{width:100%;border-collapse:collapse;font-size:12px;margin:.5rem 0}
+.dtbl th{background:var(--navy);color:#E6F1FB;padding:6px 10px;text-align:left;font-weight:500;font-size:11px}
+.dtbl td{padding:6px 10px;border-bottom:.5px solid var(--border);color:var(--text);vertical-align:top}
+.dtbl tr:nth-child(even) td{background:var(--bg2)}
+.dtbl td:first-child{font-weight:500;color:var(--navy-txt);white-space:nowrap}
+.flag-crit{color:var(--red);font-weight:500}
+.flag-warn{color:var(--amber);font-weight:500}
+.flag-ok{color:var(--green);font-weight:500}
+.data-chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px;margin:.5rem 0}
+.chip{background:var(--bg2);border:.5px solid var(--border);border-radius:var(--r);padding:7px 10px}
+.chip-lbl{font-size:10px;color:var(--text3);margin-bottom:2px}
+.chip-val{font-size:14px;font-weight:500;color:var(--text)}
+.chip-val.crit{color:var(--red)}.chip-val.warn{color:var(--amber)}.chip-val.ok{color:var(--green)}
+
+/* ── CHOICES ── */
+.prompt{font-size:13px;font-weight:500;margin:.85rem 0 .5rem}
+.choices{display:flex;flex-direction:column;gap:7px}
+.cbtn{background:var(--bg);border:.5px solid var(--border2);border-radius:var(--r);padding:.7rem 1rem;text-align:left;cursor:pointer;font-size:13px;line-height:1.55;color:var(--text);display:flex;gap:10px;align-items:flex-start;transition:all .12s;width:100%}
+.cbtn:hover:not(:disabled){background:var(--bg2);border-color:var(--blue)}
+.cbtn:disabled{cursor:default}
+.cltr{font-weight:500;font-size:12px;min-width:18px;color:var(--text3);padding-top:1px;flex-shrink:0}
+.cbtn.selected-correct{background:var(--green-lt)!important;border-color:var(--green)!important}
+.cbtn.selected-wrong{background:var(--red-lt)!important;border-color:var(--red)!important}
+.cbtn.show-correct{background:var(--green-lt)!important;border-color:var(--green)!important}
+
+/* ── FEEDBACK ── */
+.fb{border-radius:var(--r);padding:.85rem 1rem;margin-top:.75rem;font-size:13px;line-height:1.7}
+.fb.correct{background:var(--green-lt);border:.5px solid var(--green);color:var(--green-dk)}
+.fb.wrong{background:var(--red-lt);border:.5px solid var(--red);color:var(--red-dk)}
+.fb.principle{background:var(--amber-lt);border:.5px solid var(--amber);color:var(--amber-dk);margin-top:7px}
+.fb.cjmm-note{background:var(--purple-lt);border:.5px solid var(--purple);color:var(--purple-dk);margin-top:7px}
+.fb-hd{font-weight:500;margin-bottom:.2rem;display:flex;align-items:center;gap:6px;font-size:13px}
+.next-btn{margin-top:.75rem;background:var(--navy);color:#E6F1FB;border:none;border-radius:var(--r);padding:.55rem 1.1rem;font-size:13px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.next-btn:hover{background:var(--navy-txt)}
+.sbar-wrap{border:.5px solid var(--border);border-radius:var(--r);overflow:hidden;margin:.6rem 0}
+.sbar-row{display:grid;grid-template-columns:70px 1fr}
+.sbar-lbl{background:var(--navy);color:#B5D4F4;font-size:11px;font-weight:500;padding:8px 10px;border-bottom:.5px solid #0C447C}
+.sbar-txt{font-size:12px;padding:8px 10px;border-bottom:.5px solid var(--border);color:var(--text);line-height:1.5}
+.sbar-row:last-child .sbar-lbl,.sbar-row:last-child .sbar-txt{border-bottom:none}
+.calc-box{background:var(--bg2);border:.5px solid var(--border);border-radius:var(--r);padding:.75rem 1rem;margin:.6rem 0;font-size:13px}
+.calc-row{display:flex;justify-content:space-between;padding:2px 0;color:var(--text)}
+.calc-row.result{font-weight:500;color:var(--navy-txt);border-top:.5px solid var(--border);margin-top:5px;padding-top:5px}
+.info-box{background:var(--blue-lt);border:.5px solid var(--blue);border-radius:var(--r);padding:.75rem 1rem;margin:.6rem 0;font-size:12px;color:var(--navy-txt);line-height:1.6}
+.info-box b{font-weight:500}
+
+/* ── END SCREEN ── */
+.end-hero{background:var(--green-lt);border:.5px solid var(--green);border-radius:var(--rlg);padding:1.5rem;text-align:center;margin-bottom:1rem}
+.end-hero h2{font-size:18px;font-weight:500;color:var(--green-dk);margin-bottom:.3rem}
+.score-big{font-size:52px;font-weight:500;color:var(--green-dk);line-height:1;margin:.4rem 0}
+.cjmm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-top:.75rem}
+.cjmm-card{background:var(--bg);border:.5px solid var(--border);border-radius:var(--rlg);padding:.85rem 1rem}
+.cjmm-card h4{font-size:11px;font-weight:500;color:var(--purple-dk);text-transform:uppercase;letter-spacing:.04em;margin-bottom:.4rem}
+.cjmm-card p{font-size:12px;color:var(--text);line-height:1.6}
+.takeaway-list{background:var(--bg);border:.5px solid var(--border);border-radius:var(--rlg);padding:1rem 1.25rem;margin-bottom:1rem}
+.takeaway-list h3{font-size:12px;font-weight:500;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;margin-bottom:.75rem}
+.taway{display:flex;gap:10px;padding:.5rem 0;border-bottom:.5px solid var(--border);font-size:13px;line-height:1.6;color:var(--text)}
+.taway:last-child{border-bottom:none;padding-bottom:0}
+.taway-icon{font-size:16px;color:var(--blue);flex-shrink:0;padding-top:2px}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:.75rem}
+.ghost-btn{background:var(--bg);border:.5px solid var(--border2);border-radius:var(--r);padding:.55rem 1.1rem;font-size:13px;font-weight:500;cursor:pointer;color:var(--text);display:inline-flex;align-items:center;gap:6px}
+.ghost-btn:hover{background:var(--bg2)}
+.dp-num{font-size:11px;color:var(--text3);margin-bottom:.25rem}
+.dp-title{font-size:14px;font-weight:500;color:var(--text);margin-bottom:.6rem}
+hr.sep{border:none;border-top:.5px solid var(--border);margin:.75rem 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- HEADER -->
+<div class="hdr">
+  <div class="hdr-row">
+    <div>
+      <h1>When Every Breath Counts — Now What?</h1>
+      <p>Acute pulmonary embolism &nbsp;·&nbsp; NCLEX Clinical Judgment Measurement Model</p>
+    </div>
+    <span class="badge bwarn" id="top-badge">Post-op day 2</span>
+  </div>
+</div>
+
+<div class="prog-bar"><div class="prog-fill" id="prog" style="width:0%"></div></div>
+
+<div class="pills" id="pills">
+  <span class="pill active">1. Recognize cues</span>
+  <span class="pill">2. Analyze cues</span>
+  <span class="pill">3. Prioritize</span>
+  <span class="pill">4. Generate solutions</span>
+  <span class="pill">5. Take action</span>
+  <span class="pill">6. Evaluate</span>
+</div>
+
+<div class="score-row" id="score-row">Score: 0 / 0 &nbsp;·&nbsp; Question 0 of 8</div>
+
+<!-- VITALS BAR -->
+<div class="vitals" id="vitals">
+  <div class="vit"><div class="vit-lbl">Heart rate</div><div class="vit-val vwarn" id="v-hr">104</div></div>
+  <div class="vit"><div class="vit-lbl">BP</div><div class="vit-val vwarn" id="v-bp">132/86</div></div>
+  <div class="vit"><div class="vit-lbl">RR</div><div class="vit-val vwarn" id="v-rr">22</div></div>
+  <div class="vit"><div class="vit-lbl">SpO&#8322;</div><div class="vit-val vcrit" id="v-spo2">91%</div></div>
+  <div class="vit"><div class="vit-lbl">Temp</div><div class="vit-val vok" id="v-temp">99.2°F</div></div>
+</div>
+
+<div id="sim-content"></div>
+</div><!-- /wrap -->
+
+<script>
+/* ─────────────────────────────────────────────
+   STATE
+───────────────────────────────────────────── */
+var S={step:0,score:0,answered:0,chartShown:false};
+
+/* ─────────────────────────────────────────────
+   CHART DATA (shown as tabbed slides before DP1)
+───────────────────────────────────────────── */
+var CHART={
+  patient:`<div class="s-title">Patient identification</div>
+<table class="dtbl">
+<tr><th>Field</th><th>Detail</th></tr>
+<tr><td>Name / Age / Sex</td><td>James "Jim" Hawthorne, 58-year-old male</td></tr>
+<tr><td>Chief complaint</td><td><em>"I just can't catch my breath — and every time I breathe in, it feels like something is stabbing me in the chest."</em></td></tr>
+<tr><td>Arrival</td><td>Post-operative day 2 following right total knee arthroplasty (TKA). You are the oncoming nurse receiving morning handoff.</td></tr>
+<tr><td>Code status</td><td>Full code</td></tr>
+<tr><td>Allergies</td><td>Penicillin — rash. No contrast allergy documented.</td></tr>
+</table>
+<div class="s-title" style="margin-top:.85rem">History of present illness</div>
+<div class="narrative">Jim is post-operative day 2 from an elective right total knee replacement. He walked briefly with physical therapy yesterday but refused ambulation this morning, rating his pain 7/10.<br><br>
+Over the last two hours: sudden-onset shortness of breath ("came out of nowhere"), pleuritic right-sided chest pain that worsens with inspiration, and increasing anxiety.<br><br>
+The off-going nurse reports his SpO&#8322; was 95–96% on 2L nasal cannula through the night shift, but just dropped to 91% on the same flow. She says: <em>"He seemed anxious before, but this feels different. I have a gut feeling."</em><br><br>
+No fever. No productive cough. Right leg "feels tight" when asked directly — he thought it was just post-surgical swelling.<br><br>
+<strong style="color:var(--red)">Last enoxaparin 40 mg SQ: given at 0600 yesterday — 24 hours ago.</strong></div>`,
+
+  pmh:`<div class="s-title">Past medical history</div>
+<table class="dtbl">
+<tr><th>Condition</th><th>Detail</th></tr>
+<tr><td>Right total knee arthroplasty</td><td>Post-op day 2; reason for admission. Significant immobility over 72 hours.</td></tr>
+<tr><td>Hypertension</td><td>10+ year history; on amlodipine 5 mg daily, well-controlled at baseline.</td></tr>
+<tr><td>Type 2 Diabetes Mellitus</td><td>15-year history; on metformin 1000 mg BID (home med, held post-op) and sliding scale insulin during admission. HbA1c 7.8%.</td></tr>
+<tr><td>Obesity</td><td>BMI 30.7 (214 lbs / 97 kg, height 5'10")</td></tr>
+<tr><td>Former smoker</td><td>Quit 10 years ago; 20 pack-year history.</td></tr>
+<tr><td>DVT / PE history</td><td>No prior DVT or PE. No known clotting disorder. No family history of hypercoagulable state.</td></tr>
+</table>`,
+
+  meds:`<div class="s-title">Current medications</div>
+<table class="dtbl">
+<tr><th>Medication</th><th>Dose / Route / Freq</th><th>Last dose</th></tr>
+<tr><td>Amlodipine</td><td>5 mg PO daily</td><td>Given yesterday at scheduled time</td></tr>
+<tr><td>Metformin</td><td>1000 mg PO BID</td><td>Held post-operatively per protocol</td></tr>
+<tr><td>Sliding scale insulin</td><td>Per protocol</td><td>None needed at 0600 today</td></tr>
+<tr><td style="color:var(--red)">Enoxaparin</td><td>40 mg SQ daily (VTE prophylaxis)</td><td style="color:var(--red)"><strong>0600 yesterday — 24 hours ago ⚠</strong></td></tr>
+<tr><td>Oxycodone/acetaminophen</td><td>5/325 mg PO Q4–6h PRN</td><td>Given at 0300 this morning</td></tr>
+<tr><td>Ondansetron</td><td>4 mg IV Q6h PRN</td><td>PRN — nausea</td></tr>
+<tr><td>0.9% Normal Saline</td><td>125 mL/hr IV continuous</td><td>Infusing</td></tr>
+</table>
+<div class="info-box" style="margin-top:.5rem"><b>⚠ Key MAR finding:</b> Enoxaparin VTE prophylaxis has not been administered in 24 hours. In a post-surgical patient with immobility and obesity, this gap is clinically significant.</div>`,
+
+  vitals:`<div class="s-title">Vital signs — trend comparison</div>
+<table class="dtbl">
+<tr><th>Parameter</th><th>0200 Today</th><th>0600 Today (most recent)</th></tr>
+<tr><td>Temperature</td><td>98.8°F</td><td>99.2°F</td></tr>
+<tr><td>Heart rate</td><td>88 bpm</td><td class="flag-warn">104 bpm, regular ⚠</td></tr>
+<tr><td>Blood pressure</td><td>128/84 mmHg</td><td>132/86 mmHg</td></tr>
+<tr><td>Respiratory rate</td><td>16/min</td><td class="flag-warn">22/min, shallow ⚠</td></tr>
+<tr><td>SpO&#8322;</td><td>96% on 2L NC</td><td class="flag-crit">91% on 2L NC ⚠⚠</td></tr>
+<tr><td>Pain</td><td>Right knee 4/10 — calf tight, no calf pain</td><td class="flag-warn">7/10 right chest, worsens with breathing ⚠</td></tr>
+<tr><td>Mental status</td><td>Alert, oriented ×3</td><td class="flag-warn">Alert, oriented ×3; visibly anxious ⚠</td></tr>
+<tr><td>Weight</td><td colspan="2">214 lbs (97 kg)</td></tr>
+</table>`,
+
+  assessment:`<div class="s-title">Focused physical assessment — 0600</div>
+<table class="dtbl">
+<tr><th>System</th><th>Findings</th></tr>
+<tr><td>General</td><td>Anxious, diaphoretic, sitting upright, splinting right side with breathing. Appears in distress.</td></tr>
+<tr><td>Respiratory</td><td class="flag-warn">RR 22, shallow. Diminished breath sounds right lower lobe. No wheezing. Accessory muscle use present. Developing orthopnea.</td></tr>
+<tr><td>Cardiovascular</td><td class="flag-warn">HR 104, regular. S1S2 present. No murmur. Right lower extremity 2+ pitting edema — greater than left. Right calf mildly erythematous and warm compared to left.</td></tr>
+<tr><td>Neurological</td><td>Alert, oriented ×3. Anxious. States: <em>"I feel like something bad is happening."</em></td></tr>
+<tr><td>Skin</td><td>Diaphoretic. Pale. No cyanosis at this time.</td></tr>
+<tr><td>Surgical site</td><td>Right knee dressing clean, dry, intact. No drains.</td></tr>
+</table>`,
+
+  ecg:`<div class="s-title">12-Lead ECG</div>
+<table class="dtbl">
+<tr><th>Parameter</th><th>Finding</th></tr>
+<tr><td>Rate</td><td>104 bpm</td></tr>
+<tr><td>Rhythm</td><td>Sinus tachycardia</td></tr>
+<tr><td>P waves</td><td>Present and upright in lead II</td></tr>
+<tr><td>PR interval</td><td>0.16 seconds — normal</td></tr>
+<tr><td>QRS duration</td><td>0.04 seconds</td></tr>
+<tr><td>Axis</td><td class="flag-warn">Right axis deviation ⚠</td></tr>
+<tr><td>Notable findings</td><td class="flag-warn">New right bundle branch block (RBBB). No ST elevation. S1Q3T3 pattern present.</td></tr>
+</table>
+<div class="info-box" style="margin-top:.5rem"><b>Teaching point:</b> The S1Q3T3 pattern (S wave in lead I, Q wave and inverted T wave in lead III) is a classic but insensitive marker for PE — present in fewer than 20% of cases. Sinus tachycardia is the most common ECG finding. Right heart strain pattern supports the diagnosis.</div>`,
+
+  labs:`<div class="s-title">STAT laboratory results</div>
+<table class="dtbl">
+<tr><th>Lab</th><th>Result</th><th>Normal Range</th><th>Significance</th></tr>
+<tr><td>D-dimer</td><td class="flag-crit">4.8 mcg/mL FEU ⚠⚠</td><td>&lt; 0.5 mcg/mL</td><td>Critical — high probability PE</td></tr>
+<tr><td>Troponin I</td><td class="flag-warn">0.08 ng/mL ⚠</td><td>&lt; 0.04 ng/mL</td><td>Elevated — right ventricular strain</td></tr>
+<tr><td>BNP</td><td class="flag-warn">320 pg/mL ⚠</td><td>&lt; 100 pg/mL</td><td>Elevated — right heart stress</td></tr>
+<tr><td>ABG pH</td><td class="flag-warn">7.48 ⚠</td><td>7.35–7.45</td><td>Respiratory alkalosis</td></tr>
+<tr><td>PaO&#8322;</td><td class="flag-crit">52 mmHg ⚠⚠</td><td>80–100 mmHg</td><td>Critical hypoxemia</td></tr>
+<tr><td>PaCO&#8322;</td><td class="flag-warn">28 mmHg ⚠</td><td>35–45 mmHg</td><td>Low — hyperventilation</td></tr>
+<tr><td>SpO&#8322; (ABG)</td><td class="flag-crit">87% ⚠⚠</td><td>95–100%</td><td>Critically low</td></tr>
+<tr><td>Creatinine</td><td class="vok">1.1 mg/dL</td><td>0.7–1.3 mg/dL</td><td>WNL — CT-PA with contrast safe</td></tr>
+<tr><td>Platelets</td><td class="vok">188 K/uL</td><td>150–400 K/uL</td><td>WNL</td></tr>
+<tr><td>PT/INR</td><td class="vok">1.1</td><td>0.9–1.2</td><td>WNL — baseline before anticoagulation</td></tr>
+<tr><td>aPTT</td><td class="vok">28 seconds</td><td>25–35 seconds</td><td>WNL — baseline for heparin monitoring</td></tr>
+<tr><td>Hemoglobin</td><td class="vok">13.8 g/dL</td><td>13.5–17.5 g/dL</td><td>WNL</td></tr>
+</table>`,
+
+  imaging:`<div class="s-title">Imaging results</div>
+<div class="info-box" style="margin-bottom:.5rem"><b>CT Pulmonary Angiography (CT-PA) — Gold Standard:</b> Bilateral pulmonary emboli with filling defects in the right main pulmonary artery and left lower lobe segmental arteries. Right heart strain evident. No pulmonary infarction identified.</div>
+<div class="info-box" style="margin-bottom:.5rem"><b>Chest X-Ray:</b> Westermark sign (focal oligemia in right lower lobe). Mild Hampton's hump. No pneumothorax. No consolidation or infiltrate.</div>
+<div class="info-box"><b>Right LE Doppler Ultrasound:</b> Acute non-occlusive deep vein thrombosis identified in the right popliteal and femoral veins. This confirms the DVT source of the embolism.</div>
+<div class="s-title" style="margin-top:.85rem">Nursing diagnoses</div>
+<ul style="font-size:13px;line-height:2;padding-left:1.25rem;color:var(--text)">
+<li>Impaired gas exchange — V/Q mismatch secondary to pulmonary vascular obstruction</li>
+<li>Decreased cardiac output / Risk for obstructive shock — acute RV strain</li>
+<li>Acute pain — pleuritic inflammation and pleural irritation</li>
+<li>Anxiety — acute dyspnea, pain, and fear</li>
+<li>Risk for ineffective peripheral tissue perfusion — DVT and ongoing thrombus propagation</li>
+</ul>`,
+
+  refs:`<div class="s-title">Quick reference — oxygen delivery ladder</div>
+<table class="dtbl">
+<tr><th>Device</th><th>Flow Rate</th><th>FiO&#8322;</th><th>Clinical Notes</th></tr>
+<tr><td>Nasal cannula (NC)</td><td>1–6 L/min</td><td>24–44%</td><td>At 6L, further flow has minimal effect.</td></tr>
+<tr><td>Simple face mask</td><td>6–10 L/min</td><td>35–50%</td><td>Minimum 6L needed to flush CO&#8322; from mask.</td></tr>
+<tr><td>Non-rebreather (NRB)</td><td>10–15 L/min</td><td>60–80%</td><td><strong>Standard ceiling of low-flow oxygen.</strong></td></tr>
+<tr><td>High-flow NC (HFNC)</td><td>Up to 60 L/min</td><td>Up to 100%</td><td>First step beyond NRB failure.</td></tr>
+<tr><td>NIPPV (CPAP/BiPAP)</td><td>Variable</td><td>Up to 100%</td><td>Requires patient cooperation.</td></tr>
+<tr><td>Mechanical ventilation</td><td>Variable</td><td>21–100%</td><td>Definitive airway — provider performs.</td></tr>
+</table>
+<div class="s-title" style="margin-top:.85rem">Quick reference — heparin weight-based protocol</div>
+<table class="dtbl">
+<tr><th>Parameter</th><th>Details</th></tr>
+<tr><td>Initial bolus</td><td>80 units/kg IV push over 5 minutes</td></tr>
+<tr><td>Initial infusion rate</td><td>18 units/kg/hr</td></tr>
+<tr><td>First aPTT check</td><td>6 hours after initiation</td></tr>
+<tr><td>Therapeutic aPTT range</td><td>60–100 seconds</td></tr>
+<tr><td>Bleeding precautions</td><td>Soft toothbrush, electric razor, no IM injections, fall precautions</td></tr>
+<tr><td>Antidote</td><td>Protamine sulfate — 1 mg neutralizes ~100 units of heparin</td></tr>
+<tr><td>Signs of HIT</td><td>New thrombosis, platelet drop &gt;50% from baseline at days 4–14 — notify provider</td></tr>
+</table>`
+};
+
+/* ─────────────────────────────────────────────
+   DECISION POINTS
+   correct: index of correct answer (0/1/2)
+   varies across questions per the requirement
+───────────────────────────────────────────── */
+var DPs=[
+  /* DP1 — Recognize cues — correct = B (index 1) */
+  {
+    cjmm:"Recognize cues",cjmmIdx:0,
+    badge:"Part A — Recognition",badgeClass:"bwarn",
+    vitals:{hr:"104",bp:"132/86",rr:"22",spo2:"91%",temp:"99.2°F",hrC:"vwarn",bpC:"vwarn",rrC:"vwarn",spo2C:"vcrit",tempC:"vok"},
+    dpNum:"Decision Point 1",title:"First response to handoff",
+    cjmmExplain:"Recognize cues: You must identify which data points from the handoff and chart are clinically significant before taking action. Clustering cues correctly is the foundation of everything that follows.",
+    narrative:"You have just received morning handoff report. The off-going nurse hands you Jim's room first because she is concerned. You walk toward Room 412 knowing: SpO&#8322; 91% on 2L NC, new chest pain with breathing, post-op day 2, and a 24-hour enoxaparin gap.",
+    quote:'"He seemed anxious before, but this feels different. I have a gut feeling."',
+    prompt:"SpO&#8322; is 91% on 2L NC. Jim is anxious, diaphoretic, and says his chest hurts when he breathes. What do you do <strong>first</strong>?",
+    choices:[
+      "Call the provider immediately before entering the room to report the dropping oxygen saturation and the off-going nurse's concern.",
+      "Enter the room, perform a rapid focused assessment, and increase oxygen delivery to a non-rebreather mask.",
+      "Administer the PRN oxycodone first — his pain rating is 7/10 and pain management is the priority for a surgical patient."
+    ],
+    correct:1,
+    correctFb:"Correct. Assess first — data before escalation, data before analgesia. Without performing your own assessment, you have no clinical information to give the provider and no basis for choosing an intervention. Reviewing the MAR during your assessment reveals the 24-hour enoxaparin gap — your first major clinical cue.",
+    wrongFb:[
+      "The provider will immediately ask: 'What does his ECG show? What are his breath sounds? What is his pain character?' You cannot answer any of these. Time is lost before you have the data needed to communicate effectively. Always assess before you escalate.",
+      "Pain medication does not address the underlying hypoxemia. While you wait for oxycodone to work, Jim's SpO&#8322; may continue to drop. Oxygenation must be addressed before analgesia in any patient with respiratory distress."
+    ],
+    principle:"Assess first — always. The 24-hour enoxaparin gap is in the MAR and would be missed if you skip your chart review. Data collection precedes every intervention."
+  },
+
+  /* DP2 — Analyze cues — correct = C (index 2) */
+  {
+    cjmm:"Analyze cues",cjmmIdx:1,
+    badge:"Part A — Recognition",badgeClass:"bwarn",
+    vitals:{hr:"104",bp:"132/86",rr:"22",spo2:"91%",temp:"99.2°F",hrC:"vwarn",bpC:"vwarn",rrC:"vwarn",spo2C:"vcrit",tempC:"vok"},
+    dpNum:"Decision Point 2",title:"Interpreting the clinical picture",
+    cjmmExplain:"Analyze cues: Connect each clinical finding to its underlying mechanism. Understanding WHY each cue matters lets you differentiate PE from other post-operative complications.",
+    narrative:"You have completed your focused assessment. Findings include: pleuritic right-sided chest pain that worsens with inspiration, SpO&#8322; dropping on 2L NC, HR 104, right leg with 2+ edema and erythema greater than left, post-op day 2, and a 24-hour enoxaparin gap. Jim says:",
+    quote:'"I feel like something bad is happening."',
+    prompt:"What is your leading clinical hypothesis and next action?",
+    choices:[
+      "Leading hypothesis: post-operative atelectasis. Encourage incentive spirometry and deep breathing exercises, reposition, and reassess in one hour before escalating.",
+      "Leading hypothesis: anxiety and pain — his HR is elevated because he is in pain, and the SpO&#8322; drop is from shallow breathing due to discomfort. Administer pain medication and reassess.",
+      "Leading hypothesis: pulmonary embolism. Activate rapid response and notify the provider STAT with SBAR."
+    ],
+    correct:2,
+    correctFb:"Correct. The cluster — acute dyspnea, pleuritic chest pain, tachycardia, unilateral leg swelling with erythema, post-surgical immobility, and a 24-hour anticoagulation gap — is the textbook constellation for PE. Jim's own statement ('something bad is happening') is a clinical cue. PE is the most dangerous diagnosis in this differential and must be acted on immediately.",
+    wrongFb:[
+      "Atelectasis does not explain unilateral leg edema, erythema, or warmth. Atelectasis also does not produce a 24-hour onset of pleuritic chest pain in a patient with no fever and a documented VTE prophylaxis gap. Incentive spirometry delays the diagnosis of PE.",
+      "Anxiety cannot explain a SpO&#8322; of 91% that is actively dropping. Pain does not produce unilateral leg DVT signs. When a patient's subjective report ('something bad is happening') matches an objective clinical deterioration pattern, that combination must override reassurance."
+    ],
+    principle:"Analyze cues: The meaning of each finding depends on all the others. No single finding diagnoses PE — the cluster does. Never anchor on the most benign explanation when a more dangerous one fits the data equally well."
+  },
+
+  /* DP3 — Prioritize hypotheses — correct = A (index 0) */
+  {
+    cjmm:"Prioritize hypotheses",cjmmIdx:2,
+    badge:"Part A → Part B",badgeClass:"bwarn",
+    vitals:{hr:"110",bp:"128/80",rr:"24",spo2:"91%",temp:"99.2°F",hrC:"vwarn",bpC:"vwarn",rrC:"vwarn",spo2C:"vcrit",tempC:"vok"},
+    dpNum:"Decision Point 3",title:"Oxygen escalation",
+    cjmmExplain:"Prioritize hypotheses: Knowing the ceiling of your current intervention — and acting before that ceiling is reached — reflects clinical judgment about urgency and escalation sequencing.",
+    narrative:"Rapid response is activated. You have placed Jim on a non-rebreather mask at 15 L/min. His SpO&#8322; is now 89% and is not improving despite the increased flow. He is using accessory muscles and his RR is 28. Jim says:",
+    quote:'"I feel like I cannot breathe at all."',
+    prompt:"The NRB at 15 L/min is the ceiling of standard low-flow oxygen. What is your next action?",
+    choices:[
+      "Notify the provider immediately that Jim is not responding to the non-rebreather mask. Prepare for potential HFNC or intubation. Ensure code cart is accessible and continue continuous monitoring.",
+      "Increase the nasal cannula flow rate — the NRB is uncomfortable and may be worsening his anxiety, making his breathing worse.",
+      "Administer a PRN anxiolytic to reduce his respiratory effort and allow him to breathe more effectively before escalating oxygen."
+    ],
+    correct:0,
+    correctFb:"Correct. A non-rebreather mask at 15 L/min already delivers the maximum FiO&#8322; possible for that device (~60–80%). Increasing NC flow beyond this has no physiological effect on oxygenation. Failure to respond to NRB means you have reached the ceiling of standard low-flow oxygen — the next step is HFNC, NIPPV, or intubation, and that decision requires provider involvement immediately.",
+    wrongFb:[
+      "A nasal cannula at any flow rate cannot match the FiO&#8322; of a 15L NRB. Switching to a lower-delivery device when the patient is failing a higher one is moving in the wrong direction. The mask discomfort is a secondary concern when oxygenation is critically inadequate.",
+      "Anxiolytics suppress respiratory drive. In a patient who is hypoxic and using accessory muscles to breathe, an anxiolytic can precipitate respiratory failure. Never suppress respiratory effort in a patient whose SpO&#8322; is already critically low."
+    ],
+    principle:"Know the oxygen delivery ladder and its ceilings. NRB at 15 L/min = maximum standard low-flow oxygen. When the patient fails the NRB: escalate the team, not the flow rate."
+  },
+
+  /* DP4 — Generate solutions — correct = B (index 1) */
+  {
+    cjmm:"Generate solutions",cjmmIdx:3,
+    badge:"Part B — Escalation",badgeClass:"bcrit",
+    vitals:{hr:"118",bp:"102/68",rr:"26",spo2:"87%",temp:"99.4°F",hrC:"vcrit",bpC:"vcrit",rrC:"vcrit",spo2C:"vcrit",tempC:"vwarn"},
+    dpNum:"Decision Point 4",title:"SBAR to the provider",
+    cjmmExplain:"Generate solutions: SBAR is a solution — it is how the nurse generates a shared understanding with the provider and advocates for a specific intervention plan. The Recommendation element is not optional.",
+    narrative:"The provider answers the phone. His SpO&#8322; has dropped to 87% and the CT-PA is urgently needed. You have approximately 60 seconds to deliver your SBAR.",
+    quote:'"This is the covering physician — go ahead."',
+    prompt:"Which SBAR best reflects complete clinical advocacy for Jim?",
+    choices:[
+      "\"I have a patient in Room 412 who is post-op. He reports shortness of breath, increasing pain, and has dropping sats. I'm concerned about his pain level. Can you come see him when you get a chance?\"",
+      "\"Situation: Jim Hawthorne, Room 412, post-op day 2 from right TKA, in severe respiratory distress. Background: SpO&#8322; dropped from 95% to 87% over two hours, pleuritic right-sided chest pain, HR 118, right lower extremity swelling and warmth, enoxaparin last given 24 hours ago. Assessment: I am concerned this patient is having a pulmonary embolism. Recommendation: I am requesting a STAT evaluation, CT-PA order, and initiation of IV heparin protocol.\"",
+      "\"Hi, I have a patient who is short of breath and his oxygen is low. His name is Jim Hawthorne in Room 412. His vitals aren't great. Can you order a chest X-ray?\""
+    ],
+    correct:1,
+    correctFb:"Correct. This SBAR delivers all four elements with clinical specificity: the identity and acuity in Situation, the trajectory and key clinical findings in Background, a clear hypothesis in Assessment, and a specific ask — CT-PA, SBAR evaluation, heparin protocol — in Recommendation. SBAR is clinical advocacy. The R element is where nurses most often fall short.",
+    wrongFb:[
+      "This contains almost no clinical data. The provider cannot act on 'dropping sats' without knowing the trend, the current value, the interventions already tried, or a clinical hypothesis. Framing the primary concern as 'pain' in a patient with hypoxic respiratory distress will delay appropriate management.",
+      "A chest X-ray is not the diagnostic test of choice for suspected PE — CT-PA is the gold standard. This SBAR also lacks a clinical hypothesis, a specific recommendation, and the key background findings (DVT signs, enoxaparin gap) that justify the urgency of the call."
+    ],
+    principle:"SBAR is not a reporting form — it is a clinical advocacy tool. The R is not optional and must be specific: name the test, the order, and the intervention you are requesting."
+  },
+
+  /* DP5 — Take action (calculation) — correct = C (index 2) */
+  {
+    cjmm:"Take action",cjmmIdx:4,
+    badge:"Part C — Intervention",badgeClass:"binfo",
+    vitals:{hr:"122",bp:"96/60",rr:"28",spo2:"89%",temp:"99.4°F",hrC:"vcrit",bpC:"vcrit",rrC:"vcrit",spo2C:"vcrit",tempC:"vwarn"},
+    dpNum:"Decision Point 5",title:"Heparin dose calculation",
+    cjmmExplain:"Take action: Correct action includes accurate calculation. Weight-based dosing means documented weight — not estimated — and a full unit-to-volume conversion. Precision here is a patient safety issue.",
+    narrative:"The CT-PA has confirmed bilateral pulmonary emboli. The provider orders: Heparin bolus 80 units/kg IV push, then heparin infusion at 18 units/kg/hr. Jim weighs 97 kg.",
+    extra:`<div class="calc-box">
+<div style="font-size:11px;color:var(--text3);margin-bottom:.4rem;text-transform:uppercase;letter-spacing:.04em">Work through each step before selecting</div>
+<div class="calc-row"><span>Bolus dose:</span><span>80 units/kg × ___ kg = _____ units</span></div>
+<div class="calc-row"><span>Infusion rate:</span><span>18 units/kg/hr × ___ kg = _____ units/hr</span></div>
+</div>`,
+    prompt:"Select the correct bolus dose and infusion rate:",
+    choices:[
+      "Bolus: 80 × 80 kg = 6,400 units IV. Infusion: 18 × 80 kg = 1,440 units/hr. (Using estimated weight of 80 kg — close enough.)",
+      "Bolus: 80 × 97 kg = 7,760 units IV (round to 7,800 per protocol). Infusion: 18 × 97 kg = 1,746 units/hr. No second nurse verification needed — this is an emergency.",
+      "Bolus: 80 × 97 kg = 7,760 units IV (rounded to 7,800 per protocol). Infusion: 18 × 97 kg = 1,746 units/hr (rounded to 1,750 per protocol). Verify with second RN. Monitor aPTT in 6 hours. Antidote: protamine sulfate."
+    ],
+    correct:2,
+    correctFb:"Correct — and every element matters. Using the documented weight of 97 kg (not an estimate), rounding per institutional protocol, verifying with a second RN, and knowing the monitoring parameter (aPTT in 6 hours) and antidote (protamine sulfate) are all components of safe, complete action.",
+    wrongFb:[
+      "Using 80 kg instead of 97 kg results in underdosing: approximately 1,360 fewer units on the bolus and 306 fewer units/hr on the infusion. In acute bilateral PE, underdosing anticoagulation allows the clot to propagate and right heart strain to worsen. Always use the documented weight.",
+      "Even in an emergency, high-risk medications such as heparin require two-nurse verification before administration. The calculation using 97 kg is correct, but omitting the verification step is a patient safety error. Emergency urgency does not suspend medication safety standards."
+    ],
+    showCalc:true,
+    principle:"Weight-based dosing = documented weight, correct formula, unit-to-volume conversion, two-nurse verification, and knowledge of monitoring and antidote. All five components are required."
+  },
+
+  /* DP6 — Take action (handoff) — correct = A (index 0) */
+  {
+    cjmm:"Take action",cjmmIdx:4,
+    badge:"Part C — Handoff",badgeClass:"binfo",
+    vitals:{hr:"112",bp:"108/72",rr:"24",spo2:"92%",temp:"99.2°F",hrC:"vcrit",bpC:"vwarn",rrC:"vcrit",spo2C:"vwarn",tempC:"vok"},
+    dpNum:"Decision Point 6",title:"ICU transfer and handoff",
+    cjmmExplain:"Take action: A complete, safe nursing handoff is an action — not a formality. Verbal report alone is insufficient. Safe transfer requires documentation, secured equipment, and full SBAR to the receiving team.",
+    narrative:"Jim has received his heparin bolus and infusion is running. SpO&#8322; has improved to 92% on the NRB. BP is 108/72. An ICU bed is confirmed. Before you transfer, his wife approaches you.",
+    quote:'"Is he going to be okay? Should I call our kids?"',
+    prompt:"How do you prepare for transfer and respond to his wife?",
+    choices:[
+      "Verify all IV lines, drip rates, and monitoring leads are secured. Complete nursing documentation with timestamps. Deliver full SBAR to ICU nurse including current drips, pending labs, family status, and outstanding orders. Tell his wife honestly: \"He is very ill. The ICU team will take excellent care of him. I think calling your children is a reasonable idea.\"",
+      "Give a brief verbal report to the ICU nurse and trust them to pull up the chart. Reassure his wife: \"People recover from these things all the time — he's going to be fine.\"",
+      "Complete your documentation after the transfer — the ICU nurses will understand. Tell his wife to speak with the physician for any questions about prognosis."
+    ],
+    correct:0,
+    correctFb:"Correct. Safe transfer requires all three components: secured equipment and lines, completed nursing documentation before transfer, and full verbal SBAR to the receiving nurse. Telling his wife honestly — without false reassurance — is therapeutic communication. 'I think calling your children is a reasonable idea' is one of the most important things a nurse can say in this moment.",
+    wrongFb:[
+      "Verbal report alone is not a safe handoff. The ICU nurse needs documented information to verify drip rates, know what labs are pending, and understand the clinical trajectory. False reassurance ('he's going to be fine') is a failure of therapeutic communication — it may prevent the family from making important decisions while there is still time.",
+      "Documentation must be completed before transfer — not after. The receiving ICU team relies on a complete record to continue safe care. Telling his wife to 'ask the physician' without acknowledging her fear is a missed opportunity for therapeutic communication. Nurses can and should provide honest, compassionate responses about clinical severity."
+    ],
+    showSBAR:true,
+    principle:"Safe handoff = secured lines + completed documentation + full verbal SBAR. Therapeutic honesty with family means naming the severity clearly and compassionately — not cruelly, but truthfully."
+  },
+
+  /* DP7 — Evaluate outcomes (aPTT) — correct = B (index 1) */
+  {
+    cjmm:"Evaluate outcomes",cjmmIdx:5,
+    badge:"Evaluate outcomes",badgeClass:"bpurp",
+    vitals:{hr:"98",bp:"118/76",rr:"20",spo2:"94%",temp:"99.0°F",hrC:"vwarn",bpC:"vok",rrC:"vok",spo2C:"vwarn",tempC:"vok"},
+    dpNum:"Decision Point 7",title:"Evaluating the heparin infusion response",
+    cjmmExplain:"Evaluate outcomes: Evaluation is not passive — it requires knowing what to expect, identifying when an outcome is not achieved, and acting on that gap. A sub-therapeutic aPTT is a clinical finding that requires re-intervention.",
+    narrative:"Jim is 2 hours into his ICU admission. The heparin infusion has been running for 90 minutes. His vitals have improved. The first aPTT result returns from the lab.",
+    extra:`<div class="data-chips">
+<div class="chip"><div class="chip-lbl">aPTT result</div><div class="chip-val crit">42 seconds</div></div>
+<div class="chip"><div class="chip-lbl">Therapeutic range</div><div class="chip-val">60–100 sec</div></div>
+<div class="chip"><div class="chip-lbl">SpO&#8322; trend</div><div class="chip-val warn">91→92→94%</div></div>
+<div class="chip"><div class="chip-lbl">BP</div><div class="chip-val ok">118/76 (improving)</div></div>
+</div>`,
+    prompt:"The aPTT is 42 seconds — below the therapeutic range of 60–100 seconds. What does this mean and what do you do?",
+    choices:[
+      "42 seconds is within a reasonable distance from the therapeutic range. Continue the current infusion rate and recheck the aPTT at the next scheduled 6-hour interval without notifying anyone.",
+      "The aPTT of 42 seconds indicates sub-therapeutic anticoagulation — the heparin dose is insufficient to prevent clot propagation. Notify the provider with the result, document the finding, and anticipate a dose adjustment per the weight-based heparin protocol.",
+      "The aPTT is low, which means the patient is not bleeding — this is reassuring. Continue monitoring and report the result to the next shift nurse at handoff."
+    ],
+    correct:1,
+    correctFb:"Correct. Sub-therapeutic anticoagulation in acute bilateral PE means the clot can propagate further — including into the right heart — and right ventricular failure can worsen. An aPTT of 42 seconds requires immediate provider notification, documentation, and dose adjustment per protocol. Evaluation that identifies a gap must trigger re-intervention — not observation.",
+    wrongFb:[
+      "42 seconds is not 'reasonably close' to 60–100 seconds — it is 18 seconds below the therapeutic floor. In acute PE, the window for under-anticoagulation is narrow. Waiting for the next scheduled aPTT without notifying the provider is a delay that allows clot propagation.",
+      "A low aPTT does not mean the patient is safe from bleeding — it means the anticoagulation is not therapeutic. The patient remains at high risk for clot propagation and worsening right heart strain. Reporting this at handoff rather than addressing it immediately is a failure of the evaluate-and-re-intervene cycle."
+    ],
+    principle:"Evaluate: Is the intervention achieving the intended outcome? If no — notify, document, and re-intervene. Sub-therapeutic aPTT is a clinical finding, not a laboratory footnote."
+  },
+
+  /* DP8 — Evaluate outcomes (education) — correct = C (index 2) */
+  {
+    cjmm:"Evaluate outcomes",cjmmIdx:5,
+    badge:"Evaluate outcomes",badgeClass:"bpurp",
+    vitals:{hr:"92",bp:"122/78",rr:"18",spo2:"96%",temp:"98.8°F",hrC:"vok",bpC:"vok",rrC:"vok",spo2C:"vwarn",tempC:"vok"},
+    dpNum:"Decision Point 8",title:"Discharge education and teach-back",
+    cjmmExplain:"Evaluate outcomes: Patient education is an outcome intervention. Teaching-back confirms whether learning has occurred — it closes the evaluation loop on knowledge transfer and is a core CJMM competency.",
+    narrative:"Jim is being prepared for discharge on rivaroxaban (a DOAC). He has improved significantly. His wife is present. He says:",
+    quote:'"The doctor mentioned a blood thinner. Can I take my regular pain medications — I still have ibuprofen at home? And what exactly am I watching for at home?"',
+    prompt:"Which nursing response BEST reflects complete, safe discharge education?",
+    choices:[
+      "Tell Jim he can take ibuprofen for pain at home as long as he limits it to one or two doses per day. Rivaroxaban is a mild blood thinner and is compatible with most over-the-counter medications.",
+      "Tell Jim to avoid all pain medications at home since he is on a blood thinner. Remind him to call his doctor if he has any concerns. Provide him with a pamphlet.",
+      "Explain that rivaroxaban prevents clot extension but does not dissolve the existing clot. Advise against NSAIDs including ibuprofen — use acetaminophen instead. Teach bleeding warning signs: unusual bruising, blood in urine or stool, prolonged bleeding from cuts, new headache or vision change. Emphasize adherence: do not miss doses; do not stop without provider approval. Use teach-back: \"Can you tell me in your own words what you need to watch for at home?\""
+    ],
+    correct:2,
+    correctFb:"Correct. Complete DOAC discharge education covers: mechanism (prevents extension, not dissolution), drug interactions (NSAIDs contraindicated — use acetaminophen), specific bleeding warning signs, adherence (do not miss doses, do not stop without guidance), and teach-back to confirm the patient can demonstrate understanding. Evaluation of learning is itself a nursing action.",
+    wrongFb:[
+      "NSAIDs, including ibuprofen, are contraindicated with DOACs because they inhibit platelet function and significantly increase GI bleeding risk. Characterizing rivaroxaban as a 'mild blood thinner' is clinically inaccurate and may cause the patient to underestimate the importance of the drug interaction warning.",
+      "Telling a patient to 'avoid all pain medications' is overly restrictive and incorrect — acetaminophen is safe and appropriate. A pamphlet is not a substitute for individualized verbal education and teach-back. Without confirming the patient can recall and explain the information, you cannot evaluate whether education was effective."
+    ],
+    principle:"Discharge education closes the CJMM loop: generate the teaching plan, deliver it, then evaluate comprehension through teach-back. Without teach-back, you cannot confirm that the intervention (education) achieved the intended outcome (patient safety at home)."
+  }
+];
+
+/* ─────────────────────────────────────────────
+   RENDER CHART SLIDES
+───────────────────────────────────────────── */
+function renderChart(){
+  var tabs=[
+    {id:"patient",label:"Patient"},
+    {id:"pmh",label:"PMH"},
+    {id:"meds",label:"Medications"},
+    {id:"vitals",label:"Vital Signs"},
+    {id:"assessment",label:"Assessment"},
+    {id:"ecg",label:"ECG"},
+    {id:"labs",label:"Labs"},
+    {id:"imaging",label:"Imaging"},
+    {id:"refs",label:"Quick Ref"}
+  ];
+  var tabsHTML=tabs.map(function(t,i){
+    return '<button class="stab'+(i===0?' active':'')+'" onclick="switchTab(\''+t.id+'\')" id="tab-'+t.id+'">'+t.label+'</button>';
+  }).join('');
+  var slidesHTML=tabs.map(function(t,i){
+    return '<div class="slide-content'+(i===0?' show':'')+'" id="slide-'+t.id+'">'+CHART[t.id]+'</div>';
+  }).join('');
+
+  document.getElementById('sim-content').innerHTML=
+    '<div class="card" id="chart-card">'+
+      '<div class="slide-nav">'+
+        '<span style="font-size:13px;font-weight:500;color:var(--text)">Jim Hawthorne — Complete Medical Record</span>'+
+        '<span>Review all tabs before beginning</span>'+
+      '</div>'+
+      '<div class="slide-tabs" id="chart-tabs">'+tabsHTML+'</div>'+
+      '<div id="chart-slides">'+slidesHTML+'</div>'+
+      '<hr class="sep">'+
+      '<button class="next-btn" onclick="startSim()">Begin simulation <i class="ti ti-arrow-right"></i></button>'+
+    '</div>';
+}
+
+function switchTab(id){
+  document.querySelectorAll('.stab').forEach(function(b){b.classList.remove('active')});
+  document.getElementById('tab-'+id).classList.add('active');
+  document.querySelectorAll('.slide-content').forEach(function(s){s.classList.remove('show')});
+  document.getElementById('slide-'+id).classList.add('show');
+}
+
+function startSim(){
+  S.chartShown=true;
+  renderStep();
+}
+
+/* ─────────────────────────────────────────────
+   RENDER DECISION POINT
+───────────────────────────────────────────── */
+function updateVitals(v){
+  document.getElementById('v-hr').textContent=v.hr; document.getElementById('v-hr').className='vit-val '+v.hrC;
+  document.getElementById('v-bp').textContent=v.bp; document.getElementById('v-bp').className='vit-val '+v.bpC;
+  document.getElementById('v-rr').textContent=v.rr; document.getElementById('v-rr').className='vit-val '+v.rrC;
+  document.getElementById('v-spo2').innerHTML=v.spo2; document.getElementById('v-spo2').className='vit-val '+v.spo2C;
+  document.getElementById('v-temp').textContent=v.temp; document.getElementById('v-temp').className='vit-val '+v.tempC;
+}
+
+function updateMeta(){
+  var pct=Math.round((S.step/DPs.length)*100);
+  document.getElementById('prog').style.width=pct+'%';
+  document.getElementById('score-row').textContent='Score: '+S.score+' / '+S.answered+' · Question '+(S.step+1)+' of '+DPs.length;
+  var dp=DPs[Math.min(S.step,DPs.length-1)];
+  document.getElementById('top-badge').textContent=dp.badge;
+  document.getElementById('top-badge').className='badge '+dp.badgeClass;
+  var pillEls=document.getElementById('pills').querySelectorAll('.pill');
+  pillEls.forEach(function(p,i){
+    p.className='pill';
+    if(i===dp.cjmmIdx)p.className='pill active';
+    else if(i<dp.cjmmIdx)p.className='pill done';
+  });
+}
+
+function renderStep(){
+  if(S.step>=DPs.length){renderEnd();return;}
+  var dp=DPs[S.step];
+  updateVitals(dp.vitals);
+  updateMeta();
+
+  var calcHTML='';
+  if(dp.showCalc){
+    calcHTML='<div class="calc-box">'+
+      '<div class="calc-row"><span>Bolus:</span><span>80 u/kg × 97 kg = 7,760 units → rounded to <strong>7,800 units</strong></span></div>'+
+      '<div class="calc-row"><span>Infusion:</span><span>18 u/kg/hr × 97 kg = 1,746 u/hr → rounded to <strong>1,750 u/hr</strong></span></div>'+
+      '<div class="calc-row result"><span>Monitor:</span><span>aPTT in 6 hours (therapeutic 60–100 sec) | Antidote: protamine sulfate 1 mg / 100 units UFH</span></div>'+
+    '</div>';
+  }
+  var sbarHTML='';
+  if(dp.showSBAR){
+    sbarHTML='<div class="sbar-wrap">'+
+      '<div class="sbar-row"><div class="sbar-lbl">S</div><div class="sbar-txt">Jim Hawthorne, 58M, Room 412, post-op day 2 TKA — bilateral PE confirmed on CT-PA with RV strain. Now on heparin infusion, transferring to ICU.</div></div>'+
+      '<div class="sbar-row"><div class="sbar-lbl">B</div><div class="sbar-txt">SpO&#8322; improved to 92% on NRB 15L. HR 112, BP 108/72. Heparin bolus 7,800 units given; infusion at 1,750 units/hr. First aPTT due in 6 hours. Enoxaparin held — last given 24 hours before this admission.</div></div>'+
+      '<div class="sbar-row"><div class="sbar-lbl">A</div><div class="sbar-txt">Hemodynamically improving but high-risk. Troponin 0.08 elevated — RV strain. Ongoing hypoxia on NRB. Requires ICU-level monitoring.</div></div>'+
+      '<div class="sbar-row"><div class="sbar-lbl">R</div><div class="sbar-txt">Continue heparin at 1,750 units/hr. aPTT in 6 hours. Continuous cardiac telemetry. Wife (Mrs. Hawthorne) at bedside — please include her in ICU orientation and update her on the care plan.</div></div>'+
+    '</div>';
+  }
+
+  var choicesHTML=dp.choices.map(function(c,i){
+    return '<button class="cbtn" onclick="choose('+i+')" id="c'+i+'"><span class="cltr">'+String.fromCharCode(65+i)+'.</span><span>'+c+'</span></button>';
+  }).join('');
+
+  document.getElementById('sim-content').innerHTML=
+    '<div class="card">'+
+      '<div class="dp-num">'+dp.dpNum+'</div>'+
+      '<div class="dp-title">'+dp.title+'</div>'+
+      '<div class="cjmm-tag"><i class="ti ti-brain" aria-hidden="true" style="font-size:14px"></i>CJMM: '+dp.cjmm+'</div>'+
+      '<div class="cjmm-explainer">'+dp.cjmmExplain+'</div>'+
+      '<div class="narrative">'+dp.narrative+'</div>'+
+      (dp.quote?'<div class="quote">'+dp.quote+'</div>':'')+
+      (dp.extra||'')+
+      calcHTML+sbarHTML+
+      '<div class="prompt">'+dp.prompt+'</div>'+
+      '<div class="choices" id="choices">'+choicesHTML+'</div>'+
+      '<div id="feedback"></div>'+
+    '</div>';
+}
+
+/* ─────────────────────────────────────────────
+   HANDLE CHOICE
+───────────────────────────────────────────── */
+function choose(idx){
+  var dp=DPs[S.step];
+  var correct=idx===dp.correct;
+  if(correct)S.score++;
+  S.answered++;
+  document.querySelectorAll('.cbtn').forEach(function(b){b.disabled=true;});
+  document.getElementById('c'+idx).classList.add(correct?'selected-correct':'selected-wrong');
+  if(!correct)document.getElementById('c'+dp.correct).classList.add('show-correct');
+
+  var wrongIndex=idx<dp.correct?idx:idx-1;
+  var msg=correct?dp.correctFb:(dp.wrongFb[wrongIndex]||dp.wrongFb[0]);
+  var nextLabel=S.step<DPs.length-1?'Next question <i class="ti ti-arrow-right"></i>':'See results <i class="ti ti-arrow-right"></i>';
+  document.getElementById('feedback').innerHTML=
+    '<div class="fb '+(correct?'correct':'wrong')+'">'+
+      '<div class="fb-hd"><i class="ti ti-'+(correct?'check':'x')+'" style="font-size:16px"></i>'+(correct?'Correct':'Not the best choice — here\'s why')+'</div>'+
+      msg+
+    '</div>'+
+    '<div class="fb principle">'+
+      '<div class="fb-hd"><i class="ti ti-bulb" style="font-size:15px"></i>Clinical principle</div>'+
+      dp.principle+
+    '</div>'+
+    '<button class="next-btn" onclick="nextStep()">'+nextLabel+'</button>';
+}
+
+function nextStep(){
+  S.step++;
+  renderStep();
+  document.getElementById('sim-content').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+/* ─────────────────────────────────────────────
+   END SCREEN
+───────────────────────────────────────────── */
+function renderEnd(){
+  document.getElementById('prog').style.width='100%';
+  document.querySelectorAll('.pill').forEach(function(p){p.className='pill done';});
+  document.getElementById('top-badge').textContent='Simulation complete';
+  document.getElementById('top-badge').className='badge bok';
+  updateVitals({hr:"92",bp:"122/78",rr:"18",spo2:"96%",temp:"98.8°F",hrC:"vok",bpC:"vok",rrC:"vok",spo2C:"vwarn",tempC:"vok"});
+  document.getElementById('score-row').textContent='Final score: '+S.score+' / '+S.answered;
+  var pct=Math.round((S.score/S.answered)*100);
+  var tier=pct>=88?'Excellent clinical judgment — strong performance across all CJMM layers.':pct>=63?'Solid performance. Review the principles for any decisions you missed.':'Review recommended — revisit the chart slides and each CJMM layer below.';
+
+  document.getElementById('sim-content').innerHTML=
+    '<div class="end-hero">'+
+      '<h2>Simulation complete</h2>'+
+      '<div class="score-big">'+S.score+'/'+S.answered+'</div>'+
+      '<p>'+tier+'</p>'+
+    '</div>'+
+    '<div class="takeaway-list">'+
+      '<h3>CJMM layers addressed in this simulation</h3>'+
+      '<div class="cjmm-grid">'+
+        '<div class="cjmm-card"><h4>1. Recognize cues</h4><p>DP1: Identifying the cluster of significant findings from handoff — SpO&#8322; drop, pleuritic pain, leg swelling, 24-hour enoxaparin gap — and prioritizing assessment before action.</p></div>'+
+        '<div class="cjmm-card"><h4>2. Analyze cues</h4><p>DP2: Connecting the clinical cluster to PE as the highest-acuity diagnosis. Understanding why each finding exists and how it differs from atelectasis or anxiety.</p></div>'+
+        '<div class="cjmm-card"><h4>3. Prioritize hypotheses</h4><p>DP3: Knowing the NRB ceiling and escalating before the patient fails completely. Acting on urgency and consequence — not just the current vital sign.</p></div>'+
+        '<div class="cjmm-card"><h4>4. Generate solutions</h4><p>DP4: SBAR as solution generation — building a complete, specific communication plan that includes all four SBAR elements and a clear recommendation.</p></div>'+
+        '<div class="cjmm-card"><h4>5. Take action</h4><p>DP5: Precise heparin calculation using documented weight, with two-nurse verification and antidote knowledge. DP6: Complete transfer execution with documentation and therapeutic family communication.</p></div>'+
+        '<div class="cjmm-card"><h4>6. Evaluate outcomes</h4><p>DP7: Sub-therapeutic aPTT requires re-intervention — not observation. DP8: Teach-back confirms that discharge education achieved its intended outcome.</p></div>'+
+      '</div>'+
+    '</div>'+
+    '<div class="takeaway-list">'+
+      '<h3>Key take-home principles</h3>'+
+      '<div class="taway"><i class="ti ti-activity taway-icon"></i><span><strong>Cue clustering:</strong> Acute dyspnea + pleuritic pain + tachycardia + unilateral leg swelling + post-surgical immobility + anticoagulation gap = PE until proven otherwise. No single finding is sufficient.</span></div>'+
+      '<div class="taway"><i class="ti ti-heart taway-icon"></i><span><strong>V/Q mismatch:</strong> Blocked pulmonary artery → ventilated but unperfused alveoli → hypoxemia → compensatory tachycardia and hyperventilation → respiratory alkalosis on ABG.</span></div>'+
+      '<div class="taway"><i class="ti ti-arrow-up-circle taway-icon"></i><span><strong>Oxygen ladder:</strong> NC → Simple mask → NRB (ceiling 15 L/min) → HFNC → NIPPV → Intubation. When the NRB fails — escalate the team, not the flow rate.</span></div>'+
+      '<div class="taway"><i class="ti ti-calculator taway-icon"></i><span><strong>Heparin:</strong> Bolus 80 units/kg (97 kg → 7,800 units). Infusion 18 units/kg/hr (97 kg → 1,750 units/hr). aPTT in 6 hours (goal 60–100 sec). Antidote: protamine sulfate. Two-nurse verify.</span></div>'+
+      '<div class="taway"><i class="ti ti-message-2 taway-icon"></i><span><strong>SBAR advocacy:</strong> All four elements required. The R — the specific recommendation — is the nurse\'s voice as clinical advocate. Name the test, the order, and the intervention.</span></div>'+
+      '<div class="taway"><i class="ti ti-test-pipe taway-icon"></i><span><strong>Evaluate and re-intervene:</strong> Sub-therapeutic aPTT = notify + adjust + document. Evaluation is a loop — identify the gap, then act on it.</span></div>'+
+      '<div class="taway"><i class="ti ti-school taway-icon"></i><span><strong>Discharge education:</strong> DOACs — no NSAIDs (use acetaminophen). Bleeding signs: hematuria, unusual bruising, prolonged bleeding, neuro changes. No missed doses. Use teach-back to confirm learning.</span></div>'+
+    '</div>'+
+    '<div class="btn-row">'+
+      '<button class="ghost-btn" onclick="restartSim()"><i class="ti ti-refresh" style="font-size:16px"></i> Try again</button>'+
+      '<button class="ghost-btn" onclick="reviewChart()"><i class="ti ti-files" style="font-size:16px"></i> Review chart</button>'+
+    '</div>';
+}
+
+function restartSim(){S.step=0;S.score=0;S.answered=0;renderStep();}
+function reviewChart(){renderChart();}
+
+/* ─────────────────────────────────────────────
+   INIT
+───────────────────────────────────────────── */
+renderChart();
+</script>
+</body>
+</html>
